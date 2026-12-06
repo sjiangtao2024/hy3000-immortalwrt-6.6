@@ -10,3 +10,8 @@ if [ -f "$CFG_GEN" ]; then
     sed -i "/timezone='CST-8'/a\\\t\tset system.@system[-1].zonename='Asia/Shanghai'" "$CFG_GEN"
   fi
 fi
+
+RUST_MK="feeds/packages/lang/rust/Makefile"
+if [ -f "$RUST_MK" ]; then
+  sed -i 's/download-ci-llvm=true/download-ci-llvm=false/g' "$RUST_MK"
+fi

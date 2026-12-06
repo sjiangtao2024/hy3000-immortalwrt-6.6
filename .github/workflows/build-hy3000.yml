@@ -62,6 +62,8 @@ jobs:
           make defconfig
           grep -q "^CONFIG_TARGET_mediatek_filogic_DEVICE_philips_hy3000=y$" .config
           grep -q "^CONFIG_PACKAGE_luci-app-passwall=y$" .config
+          grep "passwall" .config || true
+          ! grep -qE "^CONFIG_PACKAGE_.*(shadowsocks-rust|rust)=y" .config
 
       - name: Download packages
         working-directory: immortalwrt
