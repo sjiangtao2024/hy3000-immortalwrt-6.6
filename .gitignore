@@ -1,0 +1,6 @@
+backup/
+.commandcode/
+*.bin
+*.tar.gz
+*.img
+.DS_Store
