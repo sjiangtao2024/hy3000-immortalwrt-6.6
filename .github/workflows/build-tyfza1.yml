@@ -12,25 +12,6 @@ permissions:
   contents: write
 
 jobs:
-  build-factory-tool:
-    runs-on: macos-14
-    steps:
-      - name: Clone lyq1996/rtl9617c-factory
-        run: |
-          git clone --depth 1 https://github.com/lyq1996/rtl9617c-factory.git rtl9617c-factory
-
-      - name: Build rtl9617c-factory for macOS arm64
-        working-directory: rtl9617c-factory
-        run: |
-          cargo build --release --locked
-          ls -lh target/release/rtl9617c-factory
-
-      - name: Upload rtl9617c-factory binary
-        uses: actions/upload-artifact@v4
-        with:
-          name: rtl9617c-factory-macos-arm64
-          path: rtl9617c-factory/target/release/rtl9617c-factory
-
   build-firmware:
     runs-on: ubuntu-24.04
     steps:
@@ -82,6 +63,10 @@ jobs:
           cp ../configs/tianyi_tyfza1.config .config
           make defconfig
           grep -q "^CONFIG_TARGET_rtl9617c_generic_DEVICE_tianyi_tyfza1_2p5g=y$" .config
+          grep -q "^CONFIG_PACKAGE_luci=y$" .config
+          grep -q "^CONFIG_PACKAGE_uhttpd=y$" .config
+          grep -q "^CONFIG_PACKAGE_uhttpd-mod-ubus=y$" .config
+          grep -q "^CONFIG_PACKAGE_luci-theme-argon=y$" .config
           grep -q "^CONFIG_PACKAGE_luci-app-passwall=y$" .config
           grep -q "^CONFIG_PACKAGE_xray-core=y$" .config
           grep -q "^CONFIG_PACKAGE_dnsmasq-full=y$" .config
