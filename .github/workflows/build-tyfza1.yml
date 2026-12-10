@@ -7,6 +7,10 @@ on:
         description: "Optional GitHub Release tag (leave empty for timestamp)"
         required: false
         default: ""
+      lan_ip:
+        description: "Default LAN IP (e.g. 192.168.10.1)"
+        required: false
+        default: "192.168.10.1"
 
 permissions:
   contents: write
@@ -47,9 +51,12 @@ jobs:
       - name: Clone crysister/rtl9617c-immortalwrt (master)
         run: |
           git clone --depth 1 -b master https://github.com/crysister/rtl9617c-immortalwrt.git immortalwrt
+          echo "UPSTREAM_SHA=$(git -C immortalwrt rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
       - name: Run diy-part1.sh & update/install feeds
         working-directory: immortalwrt
+        env:
+          LAN_IP: ${{ inputs.lan_ip || '192.168.10.1' }}
         run: |
           chmod +x ../scripts/diy-part1.sh ../scripts/diy-tyfza1-part2.sh
           ../scripts/diy-part1.sh
@@ -71,6 +78,7 @@ jobs:
           grep -q "^CONFIG_PACKAGE_xray-core=y$" .config
           grep -q "^CONFIG_PACKAGE_dnsmasq-full=y$" .config
           grep -q "^CONFIG_PACKAGE_kmod-rtl9617c-wfo=y$" .config
+          grep -q "^CONFIG_PACKAGE_kmod-tun=y$" .config
           ! grep -qE "^CONFIG_PACKAGE_.*(shadowsocks-rust)=y$" .config
           ! grep -qE "^CONFIG_PACKAGE_rust=y$" .config
 
@@ -107,5 +115,6 @@ jobs:
           files: output/*
           body: |
             Automated build from `crysister/rtl9617c-immortalwrt` (`master`, Linux 6.18) for **Tianyi TYFZA1 2.5G**.
-            - Default LAN IP: `192.168.51.1` (`Asia/Shanghai`)
-            - Included: `luci-app-passwall`, `xray-core`, `chinadns-ng`, `geoview`, `dnsmasq-full`, `luci-app-ttyd`, `kmod-rtl9617c-wfo`, `rtl9617c-pon-control`
+            - Default LAN IP: `${{ inputs.lan_ip || '192.168.10.1' }}` (`Asia/Shanghai`)
+            - Upstream source commit: `${{ env.UPSTREAM_SHA }}`
+            - Included: `luci-app-passwall`, `xray-core`, `chinadns-ng`, `geoview`, `dnsmasq-full`, `luci-app-ttyd`, `kmod-rtl9617c-wfo`, `rtl9617c-pon-control`, `kmod-tun`
